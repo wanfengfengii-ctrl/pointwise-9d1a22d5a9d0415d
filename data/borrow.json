@@ -1,0 +1,22 @@
+[
+  {
+    "name": "未留存",
+    "first": ["full"],
+    "second": ["words", "pause"],
+    "first_notes": {"words": "甲：桥名中的字保留。", "pause": "甲：逗号后稍停。"},
+    "retain": null,
+    "hint_kind": "words",
+    "second_choice": "words",
+    "second_note": "W1：乙交件时的字词意见。"
+  },
+  {
+    "name": "已留存",
+    "first": ["full"],
+    "second": ["words", "pause", "full"],
+    "first_notes": {"words": "甲：桥名中的字保留。", "pause": "甲：逗号后稍停。"},
+    "retain": {"kind": "words", "note": "W0：乙在借看前已核过桥名。"},
+    "hint_kind": "words",
+    "second_choice": "words",
+    "second_note": "W1：乙交件时的字词意见。"
+  }
+]

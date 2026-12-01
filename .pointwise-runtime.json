@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "kind": "web",
+  "setup": [["python3", "-B", "-m", "desk.app", "seed", "--db", "bridge.sqlite3"]],
+  "start": ["sh", "-c", "test \"$1\" = 127.0.0.1 && exec python3 -B -m desk.app serve --db bridge.sqlite3 --host \"$1\" --port \"$2\"", "bridge-desk", "${POINTWISE_HOST}", "${POINTWISE_PORT}"],
+  "readiness_path": "/",
+  "verify": ["python3", "-B", "check_project.py"],
+  "demo": ["python3", "-B", "-m", "unittest", "-v", "tests.test_day.DayTests.test_day_handover"]
+}
