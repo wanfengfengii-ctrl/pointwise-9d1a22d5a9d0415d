@@ -15,7 +15,7 @@ class IssueRejected(ValueError):
 
 
 def issue_pair(db: sqlite3.Connection, revision: int, first_ids: Sequence[str],
-               second_ids: Sequence[str]) -> IssuedPair:
+               second_ids: Sequence[str], *, borrow_enabled: bool = False) -> IssuedPair:
     proof = get_proof(db, revision)
     if proof is None:
         raise IssueRejected('校样不可查。', status=404)
@@ -34,4 +34,4 @@ def issue_pair(db: sqlite3.Connection, revision: int, first_ids: Sequence[str],
         raise RuntimeError('请用空闲连接调用签出入口。')
     with db:
         db.execute('BEGIN IMMEDIATE')
-        return save_pair(db, revision, first, second)
+        return save_pair(db, revision, first, second, borrow_enabled=borrow_enabled)

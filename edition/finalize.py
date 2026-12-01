@@ -18,7 +18,7 @@ def freeze_edition(db: sqlite3.Connection, pair: IssuedPair, receipts: tuple[Rea
     if proof is None:
         raise EditionNotReady('定稿所用的原修订不可查。')
     try:
-        annotations = collect_annotations(proof, pair, receipts, attributions)
+        annotations = collect_annotations(db, proof, pair, receipts, attributions)
     except ValueError as error:
         raise EditionNotReady(str(error)) from error
     return save_snapshot(db, pair.number, proof, annotations)

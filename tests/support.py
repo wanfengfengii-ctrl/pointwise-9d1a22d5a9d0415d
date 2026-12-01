@@ -73,6 +73,15 @@ class DeskCase(unittest.TestCase):
             response = conn.getresponse()
             return response.status, response.read().decode('utf-8')
 
+    def api(self, method, path, payload=None):
+        with closing(HTTPConnection('127.0.0.1', self.server.server_port, timeout=5)) as conn:
+            body = json.dumps(payload, ensure_ascii=False).encode('utf-8') if payload is not None else None
+            headers = {'Content-Type': 'application/json'} if body is not None else {}
+            conn.request(method, path, body=body, headers=headers)
+            response = conn.getresponse()
+            raw = response.read().decode('utf-8')
+            return response.status, json.loads(raw) if raw else {}
+
     def sql(self, text, parameters=()):
         with closing(sqlite3.connect(self.database)) as db, db:
             return db.execute(text, parameters).fetchall()

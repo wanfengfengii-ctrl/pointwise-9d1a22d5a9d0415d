@@ -40,7 +40,7 @@ def _decode_annotation(item: dict) -> EditionAnnotation:
     row = item['mark']
     mark = CheckMark(CheckKind(row['kind']), row['segment'], row['start'], row['end'])
     return EditionAnnotation(item['slip_number'], item['participant'], item['option_id'],
-                             item['option_label'], item['note'], mark)
+                             item['option_label'], item['note'], mark, item.get('source', 'return'))
 
 
 def get_snapshot(db: sqlite3.Connection, number: int) -> EditionSnapshot | None:

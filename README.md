@@ -31,10 +31,22 @@ python3 -B -m desk.app serve --db bridge.sqlite3
 | `POST /proof` | 保存校样。`source`、`reference`、`name1`、`text1`、`name2`、`text2`、`word_segment`、`word_start`、`word_end`、`pause_segment`、`pause_at`。段选择用 `1`、`2`。 |
 | `GET /proof/{revision}` | 读校样原文、段序与标记 |
 | `GET /proof/{revision}/issue` | 显示两侧选项 |
-| `POST /proof/{revision}/issue` | 重复字段 `first`、`second` 分别提交两侧选择。成功响应列出原单及打印链接。 |
+| `POST /proof/{revision}/issue` | 重复字段 `first`、`second` 分别提交两侧选择；勾上 `borrow=1` 时签出借看轮原对（可选，省略即普通纸单）。成功响应列出原单及打印链接。 |
 | `GET /slips/{number}/print` | 按原单打印获准选项和核对位置 |
-| `GET`、`POST /slips/{number}/return` | 显示获准项和进度。提交字段为 `revision`、`choice`、`note`，原单号取自路径。 |
-| `GET /editions/{number}`、`GET /editions/{number}/print` | 按号查看、打印同一份定稿快照 |
+| `GET`、`POST /slips/{number}/return` | 显示获准项和进度。提交字段为 `revision`、`choice`、`note`，原单号取自路径。借看轮乙单另见下节。 |
+| `POST /slips/{number}/retain` | 仅借看轮乙单：开放提示前留存一项本单获准选项覆盖的意见，字段 `kind`、`note`。 |
+| `POST /slips/{number}/hint` | 仅借看轮乙单：开放或复领甲的一项实读提示，字段 `kind`，开放时锁定分工另带 `take`。成功后页面才显示提示正文。 |
+| `GET /editions/{number}`、`GET /editions/{number}/print` | 按号查看、打印同一份定稿快照，每条核对记录标明意见出处（实际回件 `return` 或开放前留存 `retained`）。 |
+
+## 单项借看轮
+
+可选流程的完整约定见 [BORROW.md](BORROW.md)。签单时勾选借看开关后，甲先交分项实读意见，乙可先留存一项开放前意见，再开放甲实读覆盖的一项提示；每对只开放一项，同项重开复领原提示。借看后乙若承担同项，定稿只采用开放前留存且被最终实读选项覆盖的原意见；未借看项仍用实际回件。无甲实读依据、无可行分工或旧回件失格时返回 409，回显乙单现况与原因，不出提示正文、不生成定稿。
+
+借看轮乙单回件页显示采用的分工规则（开放时锁定 `at_hint` 或交件时确定 `at_return`）、留存、已开项、每个可办选项下乙可承担的项，以及不可办选项的原因。普通纸单、旧定稿与未启用借看的回件入口照常办理。
+
+## JSON 接口
+
+JSON 请求使用 `application/json`，路径编号为十进制。接口契约（含 `borrow`、`retain`、`hint`、`take`、`words_note`、`pause_note` 及 409 现况字段）以 BORROW.md 的「JSON 入口」为准；`GET /api/editions/{number}` 的每条核对记录带 `kind`、`slip_number`、`option_id`、`note` 和 `source`。
 
 保存与签出成功返回 201，回件成功及同件重投返回 200。未知校样、原单或定稿返回 404。无效校样、无效勾选、不可合办组合、错修订和越权项返回 422。改报已收实读返回 409，保留原选择和核注。数据库写入失败返回 500，整对签出回滚，或保留已独立提交的第一份实读供续办。
 
